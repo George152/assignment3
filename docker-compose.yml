@@ -1,0 +1,98 @@
+services:
+  # --------------------
+  # Traefik reverse proxy
+  # --------------------
+  traefik:
+    image: traefik:v3.0
+    container_name: traefik
+    restart: always
+    command:
+      - "--api.insecure=true" 
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80" 
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/etc/traefik/traefik.yml:ro"
+      - "./dynamic:/etc/traefik/dynamic:ro"
+      - "./logs:/var/log/traefik"
+    networks:
+      - proxy-network
+
+  # -------------------------------
+  # USER SERVICE + POSTGRES
+  # -------------------------------
+  db-user:
+    image: postgres:16
+    container_name: db-user
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: user_management
+    ports:
+      - "5433:5432"
+    volumes:
+      - user-db:/var/lib/postgresql/data
+    networks:
+      - proxy-network
+
+  user-service:
+    image: ds2025_spring_example_user-spring-demo-user:latest
+    container_name: user-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-user:5432/user_management
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      - db-user
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.user.rule=Host(`user.localhost`)"
+      - "traefik.http.services.user.loadbalancer.server.port=8080"
+    networks:
+      - proxy-network
+
+  # -------------------------------
+  # DEVICE SERVICE + POSTGRES
+  # -------------------------------
+  db-device:
+    image: postgres:16
+    container_name: db-device
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: device_management
+    ports:
+      - "5434:5432"
+    volumes:
+      - device-db:/var/lib/postgresql/data
+    networks:
+      - proxy-network
+
+  device-service:
+    image: ds2025_spring_example_device-spring-demo-device:latest
+    container_name: device-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-device:5432/device_management
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      - db-device
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.device.rule=Host(`device.localhost`)"
+      - "traefik.http.services.device.loadbalancer.server.port=8080"
+    networks:
+      - proxy-network
+
+volumes:
+  user-db:
+  device-db:
+
+
+networks:
+  proxy-network:
+    driver: bridge

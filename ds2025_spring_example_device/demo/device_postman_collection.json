@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "DEVICE API POSTMAN",
+    "_postman_id": "f27a97e1-12b7-4d28-92df-devices-demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "resource",
+      "value": "devices"
+    },
+    {
+      "key": "deviceId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "GET \u2013 List devices (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST \u2013 Create device (201) [valid]",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Smart Plug\",\n  \"description\": \"Living room energy monitor\",\n  \"maxConsumption\": 250.5,\n  \"userId\": \"b7b1a7f3-bf2e-4e27-9a85-4e79d4b5cf41\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Created', ()=> pm.response.to.have.status(201));",
+              "let id = null;",
+              "const loc = pm.response.headers.get('Location');",
+              "if (loc) { id = loc.split('/').slice(-1)[0]; }",
+              "pm.expect(id, 'Extracted deviceId').to.be.ok;",
+              "pm.collectionVariables.set('deviceId', id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET \u2013 Get device by ID (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}/{{deviceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}",
+            "{{deviceId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PUT \u2013 Replace device (204)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{deviceId}}\",\n  \"name\": \"Updated Smart Plug\",\n  \"description\": \"Updated device description\",\n  \"maxConsumption\": 300.0,\n  \"userId\": \"b7b1a7f3-bf2e-4e27-9a85-4e79d4b5cf41\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}/{{deviceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}",
+            "{{deviceId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PATCH \u2013 Partial update (204)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Patched description\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}/{{deviceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}",
+            "{{deviceId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "DELETE \u2013 Remove device (204)",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}/{{deviceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}",
+            "{{deviceId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "DELETE \u2013 Not found (404)",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/{{resource}}/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{resource}}",
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+          ]
+        }
+      }
+    }
+  ]
+}

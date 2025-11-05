@@ -1,0 +1,49 @@
+services:
+  db-device:
+    image: postgres
+    container_name: db-device
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: device_management
+    ports:
+      - "5433:5432"
+    volumes:
+      - my-db:/var/lib/postgresql/data
+    networks:
+      demo_net:
+
+#  traefik:
+#      image: traefik:v3.1
+#      container_name: traefik_demo
+#      command: --api.insecure=true --providers.docker
+#      ports:
+#        - "80:80"
+#        - "8080:8080"
+#      volumes:
+#        - /var/run/docker.sock:/var/run/docker.sock
+
+  spring-demo-device:
+    build:
+      context: ./demo
+      dockerfile: ./Dockerfile
+    container_name: spring-demo-device
+    ports:
+      - "8081:8080"
+    environment:
+      - DB_IP=db-device
+      - DB_PORT=5432
+      - DB_DBNAME=device_management
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+    networks:
+      demo_net:
+
+
+volumes:
+  my-db:
+
+
+networks:
+  demo_net: # external: true
