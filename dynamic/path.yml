@@ -55,7 +55,7 @@ http:
         prefixes: ["/api"]
     user-strip:
       stripPrefix:
-        prefixes: ["/api"]
+        prefixes: ["/api/users"]
     device-strip:
       stripPrefix:
         prefixes: ["/api"]

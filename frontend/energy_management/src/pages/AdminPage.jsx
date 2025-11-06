@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { Container, Row, Col, Form, Button, Card, Tab, Tabs, Table, Badge, Modal } from 'react-bootstrap';
+import userService from '../services/userService';
+import deviceService from '../services/deviceService';
 
 const AdminPage = () => {
     const [activeTab, setActiveTab] = useState('users');
@@ -32,45 +33,55 @@ const AdminPage = () => {
 
     const fetchUsers = async () => {
         try {
-            const { data } = await axios.get('/api/users');
-            setUsers(data);
+            console.log('Calling userService.getAll()...');
+            const response = await userService.getAll();
+            console.log('Fetched users response:', response);
+            console.log('Fetched users data:', response.data);
+            setUsers(response.data);
         } catch (error) {
             console.error('Error fetching users:', error);
+            console.error('Error config:', error.config);
+            console.error('Error response:', error.response);
         }
     };
 
     const fetchDevices = async () => {
         try {
-            const { data } = await axios.get('/api/devices');
-            setDevices(data);
+            console.log('Calling deviceService.getAll()...');
+            const response = await deviceService.getAll();
+            console.log('Fetched devices response:', response);
+            console.log('Fetched devices data:', response.data);
+            setDevices(response.data);
         } catch (error) {
             console.error('Error fetching devices:', error);
+            console.error('Error config:', error.config);
+            console.error('Error response:', error.response);
         }
     };
 
     const handleCreateUser = async (e) => {
         e.preventDefault();
         try {
-            await axios.post('/api/users', { 
-                username: newUsername, 
-                password: newPassword, 
-                role: 'CLIENT' 
+            await userService.create({ 
+                name: newUsername,
+                address: 'Default Address',
+                age: 25
             });
             setNewUsername('');
             setNewPassword('');
             fetchUsers();
         } catch (error) {
-            alert('Failed to create user');
+            alert('Failed to create user: ' + (error.response?.data?.message || error.message));
         }
     };
 
     const handleDeleteUser = async (id) => {
         if (window.confirm('Are you sure you want to delete this user?')) {
             try {
-                await axios.delete(`/api/users/${id}`);
+                await userService.remove(id);
                 fetchUsers();
             } catch (error) {
-                alert('Failed to delete user');
+                alert('Failed to delete user: ' + (error.response?.data?.message || error.message));
             }
         }
     };
@@ -84,38 +95,38 @@ const AdminPage = () => {
 
     const handleChangeRole = async () => {
         try {
-            await axios.put(`/api/users/${userIdForRoleChange}/role`, null, {
-                params: { role: selectedUserRole }
-            });
+            await userService.changeRole(userIdForRoleChange, selectedUserRole);
             setShowRoleModal(false);
             fetchUsers();
         } catch (error) {
-            alert('Failed to change user role');
+            alert('Failed to change user role: ' + (error.response?.data?.message || error.message));
         }
     };
 
     const handleCreateDevice = async (e) => {
         e.preventDefault();
         try {
-            await axios.post('/api/devices', { 
+            await deviceService.create({ 
                 name: deviceName, 
-                maxConsumption: Number(maxConsumption) 
+                maxConsumption: Number(maxConsumption),
+                description: 'New Device',
+                address: 'Default Address'
             });
             setDeviceName('');
             setMaxConsumption('');
             fetchDevices();
         } catch (error) {
-            alert('Failed to create device');
+            alert('Failed to create device: ' + (error.response?.data?.message || error.message));
         }
     };
 
     const handleDeleteDevice = async (id) => {
         if (window.confirm('Are you sure you want to delete this device?')) {
             try {
-                await axios.delete(`/api/devices/${id}`);
+                await deviceService.remove(id);
                 fetchDevices();
             } catch (error) {
-                alert('Failed to delete device');
+                alert('Failed to delete device: ' + (error.response?.data?.message || error.message));
             }
         }
     };
@@ -127,12 +138,12 @@ const AdminPage = () => {
             return;
         }
         try {
-            await axios.post(`/api/users/${selectedUserId}/devices/${selectedDeviceId}`);
+            await deviceService.assignDeviceToUser(selectedUserId, selectedDeviceId);
             alert('Device assigned successfully!');
             setSelectedUserId('');
             setSelectedDeviceId('');
         } catch (error) {
-            alert('Failed to assign device');
+            alert('Failed to assign device: ' + (error.response?.data?.message || error.message));
         }
     };
 

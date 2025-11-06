@@ -19,10 +19,14 @@ const LoginPage = () => {
             await authService.login(username, password);
             const user = authService.getCurrentUser();
             
-            if (user.role === 'ADMIN') {
+            console.log('User logged in:', user); // Debug log
+            
+            if (user && user.role === 'ADMIN') {
                 navigate('/admin');
+            } else if (user && user.role === 'CLIENT') {
+                navigate('/client');
             } else {
-                navigate('/admin'); // Redirecting all users to admin for now
+                navigate('/client'); // Default to client page
             }
         } catch (err) {
             setError('Invalid username or password. Please try again.');

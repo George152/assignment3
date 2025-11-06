@@ -4,6 +4,7 @@ import NavigationBar from './components/NavigationBar';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminPage from './pages/AdminPage';
+import ClientPage from './pages/ClientPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
@@ -21,6 +22,11 @@ function App() {
                 {/* Protected Admin Routes */}
                 <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
                     <Route path="/admin" element={<AdminPage />} />
+                </Route>
+
+                {/* Protected Client Routes */}
+                <Route element={<ProtectedRoute allowedRoles={['CLIENT']} />}>
+                    <Route path="/client" element={<ClientPage />} />
                 </Route>
 
                 {/* Catch all - redirect to login */}
