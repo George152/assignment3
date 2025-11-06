@@ -2,7 +2,7 @@
 log:
   level: INFO
 
-accessLog: 
+accessLog:
   filePath: "/var/log/traefik/access.log" # Path to access log file
   format: common
 
@@ -15,11 +15,10 @@ api:
 entryPoints:
   web:
     address: ":80"
-  
-  # Enables HTTPS 
-  # websecure:
-    # address: ":443"
 
+  # Enables HTTPS
+  websecure:
+    address: ":443"
 
 # Configure providers (where Traefik gets routing info)
 providers:

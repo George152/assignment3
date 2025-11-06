@@ -1,39 +1,69 @@
 http:
-  # Define URL routing rules, middlewares, and services
   routers:
-    nginx-frontend:
-      rule: "Host(`localhost`)" # Match requests to localhost without /api prefix
-      entryPoints:
-        - web # Listen on the web (HTTP) entry point
-      service: nginx # Forward to the nginx service
+    # Frontend: all non-API paths
+    frontend-router:
+      rule: "Host(`localhost`) && (PathPrefix(`/`) && !PathPrefix(`/api`))"
+      entryPoints: [web]
+      priority: 1
+      service: frontend-service
 
-    backend-api:
-      rule: "Host(`localhost`) && PathPrefix(`/api`)" # Match requests to localhost with /api prefix
-      entryPoints:
-        - web # Listen on the web (HTTP) entry point
-      middlewares:
-        - auth-basic # Apply basic auth middleware
-        - strip-api-prefix # Remove /api prefix before forwarding
-      service: api-service
+    # Auth endpoints (no forwardAuth on login/register)
+    auth-router:
+      rule: "Host(`localhost`) && PathPrefix(`/api/auth`)"
+      entryPoints: [web]
+      priority: 100
+      service: auth-service
+      middlewares: [auth-strip]
 
-  middlewares:
-    strip-api-prefix: # Middleware to remove /api prefix
-      stripPrefix: 
-        prefixes:
-          - "/api"
+    # User service (JWT required)
+    user-router:
+      rule: "Host(`localhost`) && PathPrefix(`/api/users`)"
+      entryPoints: [web]
+      priority: 100
+      service: user-service
+      middlewares: [user-strip, auth-jwt]
 
-    auth-basic: # Middleware for basic authentication
-      basicAuth:
-        users:
-          - "user:$apr1$H6uskkkW$IgXLP6ewTrSuBkTrqE8wj/" # password = "test"
+    # Device service (JWT required)
+    device-router:
+      rule: "Host(`localhost`) && PathPrefix(`/api/devices`)"
+      entryPoints: [web]
+      priority: 100
+      service: device-service
+      middlewares: [device-strip, auth-jwt]
 
   services:
-    nginx: 
+    frontend-service:
       loadBalancer:
         servers:
-          - url: "http://nginx:80" # Container name solved by Docker DNS
+          - url: "http://frontend:80"
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://auth-service:8083"
+    user-service:
+      loadBalancer:
+        servers:
+          - url: "http://user-service:8081"
+    device-service:
+      loadBalancer:
+        servers:
+          - url: "http://device-service:8082"
 
-    api-service:
-      loadBalancer:
-        servers:
-          - url: "http://backend:5000" # Container name solved by Docker DNS
+  middlewares:
+    auth-strip:
+      stripPrefix:
+        prefixes: ["/api"]
+    user-strip:
+      stripPrefix:
+        prefixes: ["/api"]
+    device-strip:
+      stripPrefix:
+        prefixes: ["/api"]
+    auth-jwt:
+      forwardAuth:
+        address: "http://auth-service:8083/auth/validate"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - "X-User-Name"
+          - "X-User-Role"
+          - "X-User-Id"

@@ -7,9 +7,11 @@ services:
     container_name: traefik
     restart: always
     command:
-      - "--api.insecure=true" 
+      - "--api.insecure=true"
       - "--providers.docker=true"
-      - "--entrypoints.web.address=:80" 
+      # - "--entrypoints.web.address=:80"
+      - "--configFile=/etc/traefik/traefik.yml"
+
     ports:
       - "80:80"
       - "443:443"
@@ -40,18 +42,22 @@ services:
       - proxy-network
 
   user-service:
-    image: ds2025_spring_example_user-spring-demo-user:latest
+    build:
+      context: ./ds2025_spring_example_user/demo
+      dockerfile: Dockerfile
+    image: user-service:latest
     container_name: user-service
+    ports:
+      - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db-user:5432/user_management
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: root
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       - db-user
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.user.rule=Host(`user.localhost`)"
-      - "traefik.http.services.user.loadbalancer.server.port=8080"
+    # labels:
+    #   - "traefik.enable=true"
     networks:
       - proxy-network
 
@@ -73,26 +79,81 @@ services:
       - proxy-network
 
   device-service:
-    image: ds2025_spring_example_device-spring-demo-device:latest
+    build:
+      context: ./ds2025_spring_example_device/demo
+      dockerfile: Dockerfile
+    image: device-service:latest
     container_name: device-service
+    ports:
+      - "8082:8082"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db-device:5432/device_management
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: root
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       - db-device
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.device.rule=Host(`device.localhost`)"
-      - "traefik.http.services.device.loadbalancer.server.port=8080"
+    # labels:
+    #   - "traefik.enable=true"
+    networks:
+      - proxy-network
+
+  # -------------------------------
+  # AUTH SERVICE + POSTGRES
+  # -------------------------------
+  db-auth:
+    image: postgres:16
+    container_name: db-auth
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: auth_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - auth-db:/var/lib/postgresql/data
+    networks:
+      - proxy-network
+
+  auth-service:
+    build:
+      context: ./auth
+      dockerfile: Dockerfile
+    image: auth-service:latest
+    container_name: auth-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-auth:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - db-auth
+    # labels:
+    #   - "traefik.enable=true"
+    networks:
+      - proxy-network
+
+  # --------------------
+  # FRONTEND SERVICE
+  # --------------------
+  frontend:
+    build:
+      context: ./frontend/energy_management
+      dockerfile: ./Dockerfile
+    container_name: frontend
+    # labels:
+    #   - "traefik.enable=true"
     networks:
       - proxy-network
 
 volumes:
   user-db:
   device-db:
-
+  auth-db:
 
 networks:
   proxy-network:
     driver: bridge
+    name: proxy-network
