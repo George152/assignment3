@@ -10,10 +10,12 @@ const AdminPage = () => {
     const [users, setUsers] = useState([]);
     const [newUsername, setNewUsername] = useState('');
     const [newUserAge, setNewUserAge] = useState('');
+    const [newUserAddress, setNewUserAddress] = useState('');
     
     // Device management state
     const [devices, setDevices] = useState([]);
     const [deviceName, setDeviceName] = useState('');
+    const [deviceDescription, setDeviceDescription] = useState('');
     const [maxConsumption, setMaxConsumption] = useState('');
     
     // Device assignment state
@@ -64,10 +66,12 @@ const AdminPage = () => {
         try {
             await userService.create({ 
                 name: newUsername,
-                age: Number(newUserAge)
+                age: Number(newUserAge),
+                address: newUserAddress
             });
             setNewUsername('');
             setNewUserAge('');
+            setNewUserAddress('');
             fetchUsers();
         } catch (error) {
             alert('Failed to create user: ' + (error.response?.data?.message || error.message));
@@ -79,7 +83,8 @@ const AdminPage = () => {
         try {
             await userService.update(editingUser.id, {
                 name: editingUser.name,
-                age: Number(editingUser.age)
+                age: Number(editingUser.age),
+                address: editingUser.address
             });
             setShowUserModal(false);
             setEditingUser(null);
@@ -101,7 +106,7 @@ const AdminPage = () => {
     };
 
     const openUserModal = (user) => {
-        setEditingUser(user ? { ...user } : { name: '', age: '' });
+        setEditingUser(user ? { ...user } : { name: '', age: '', address: '' });
         setShowUserModal(true);
     };
 
@@ -109,10 +114,12 @@ const AdminPage = () => {
         e.preventDefault();
         try {
             await deviceService.create({ 
-                name: deviceName, 
+                name: deviceName,
+                description: deviceDescription,
                 maxConsumption: Number(maxConsumption)
             });
             setDeviceName('');
+            setDeviceDescription('');
             setMaxConsumption('');
             fetchDevices();
         } catch (error) {
@@ -122,9 +129,14 @@ const AdminPage = () => {
 
     const handleUpdateDevice = async () => {
         if (!editingDevice) return;
+        if (!editingDevice.name || !editingDevice.description || editingDevice.description.trim() === '' || editingDevice.maxConsumption === '' || editingDevice.maxConsumption == null) {
+            alert('Please fill in Name, Description, and Max Consumption before saving.');
+            return;
+        }
         try {
             await deviceService.update(editingDevice.id, {
                 name: editingDevice.name,
+                description: editingDevice.description,
                 maxConsumption: Number(editingDevice.maxConsumption)
             });
             setShowDeviceModal(false);
@@ -146,9 +158,27 @@ const AdminPage = () => {
         }
     };
 
-    const openDeviceModal = (device) => {
-        setEditingDevice(device ? { ...device } : { name: '', maxConsumption: '' });
+    const openDeviceModal = async (device) => {
+        // Open modal with whatever we have, then load full details (includes description)
         setShowDeviceModal(true);
+        if (device) {
+            setEditingDevice({ ...device, description: device.description || '' });
+            try {
+                const res = await deviceService.getById(device.id);
+                // Ensure all required fields are present for PUT validation
+                const full = res.data || {};
+                setEditingDevice({
+                    id: full.id || device.id,
+                    name: full.name ?? device.name ?? '',
+                    description: full.description ?? '',
+                    maxConsumption: full.maxConsumption ?? device.maxConsumption ?? ''
+                });
+            } catch (err) {
+                console.error('Failed to load device details:', err);
+            }
+        } else {
+            setEditingDevice({ name: '', description: '', maxConsumption: '' });
+        }
     };
 
     const handleAssignDevice = async (e) => {
@@ -202,10 +232,21 @@ const AdminPage = () => {
                                         <Form.Group className="mb-3">
                                             <Form.Label className="fw-semibold">Age</Form.Label>
                                             <Form.Control 
-                                                type="number" 
-                                                placeholder="Enter age" 
+                                                type="number"
+                                                min={18}
+                                                placeholder="Enter age (18+)" 
                                                 value={newUserAge} 
                                                 onChange={(e) => setNewUserAge(e.target.value)} 
+                                                required 
+                                            />
+                                        </Form.Group>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label className="fw-semibold">Address</Form.Label>
+                                            <Form.Control 
+                                                type="text" 
+                                                placeholder="Enter address" 
+                                                value={newUserAddress} 
+                                                onChange={(e) => setNewUserAddress(e.target.value)} 
                                                 required 
                                             />
                                         </Form.Group>
@@ -228,6 +269,7 @@ const AdminPage = () => {
                                                 <th>ID</th>
                                                 <th>Name</th>
                                                 <th>Age</th>
+                                                <th>Address</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -237,6 +279,7 @@ const AdminPage = () => {
                                                     <td>{user.id}</td>
                                                     <td className="fw-semibold">{user.name}</td>
                                                     <td>{user.age}</td>
+                                                    <td>{user.address}</td>
                                                     <td>
                                                         <Button 
                                                             variant="outline-primary" 
@@ -281,6 +324,16 @@ const AdminPage = () => {
                                                 placeholder="e.g., Air Conditioner" 
                                                 value={deviceName} 
                                                 onChange={(e) => setDeviceName(e.target.value)} 
+                                                required 
+                                            />
+                                        </Form.Group>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label className="fw-semibold">Description</Form.Label>
+                                            <Form.Control 
+                                                type="text" 
+                                                placeholder="Short description" 
+                                                value={deviceDescription} 
+                                                onChange={(e) => setDeviceDescription(e.target.value)} 
                                                 required 
                                             />
                                         </Form.Group>
@@ -423,9 +476,18 @@ const AdminPage = () => {
                             <Form.Group className="mb-3">
                                 <Form.Label className="fw-semibold">Age</Form.Label>
                                 <Form.Control 
-                                    type="number" 
+                                    type="number"
+                                    min={18}
                                     value={editingUser.age} 
                                     onChange={(e) => setEditingUser({...editingUser, age: e.target.value})} 
+                                />
+                            </Form.Group>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="fw-semibold">Address</Form.Label>
+                                <Form.Control 
+                                    type="text" 
+                                    value={editingUser.address} 
+                                    onChange={(e) => setEditingUser({...editingUser, address: e.target.value})} 
                                 />
                             </Form.Group>
                         </Form>
@@ -455,6 +517,14 @@ const AdminPage = () => {
                                     type="text" 
                                     value={editingDevice.name} 
                                     onChange={(e) => setEditingDevice({...editingDevice, name: e.target.value})} 
+                                />
+                            </Form.Group>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="fw-semibold">Description</Form.Label>
+                                <Form.Control 
+                                    type="text" 
+                                    value={editingDevice.description || ''} 
+                                    onChange={(e) => setEditingDevice({...editingDevice, description: e.target.value})} 
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">

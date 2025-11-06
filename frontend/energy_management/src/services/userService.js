@@ -15,7 +15,7 @@ const create = (data) => {
 };
 
 const update = (id, data) => {
-    return axios.put(`${API_URL}/people/${id}`, data);
+    return axios.patch(`${API_URL}/people/${id}`, data);
 };
 
 const remove = (id) => {

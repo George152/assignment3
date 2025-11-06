@@ -1,6 +1,12 @@
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 
+// Ensure Authorization header is set on reload if a token exists
+const existingToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+if (existingToken) {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${existingToken}`;
+}
+
 const API_URL = '/api/auth';
 
 const login = async (username, password) => {
