@@ -9,9 +9,7 @@ const AdminPage = () => {
     // User management state
     const [users, setUsers] = useState([]);
     const [newUsername, setNewUsername] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [selectedUserRole, setSelectedUserRole] = useState('');
-    const [userIdForRoleChange, setUserIdForRoleChange] = useState('');
+    const [newUserAge, setNewUserAge] = useState('');
     
     // Device management state
     const [devices, setDevices] = useState([]);
@@ -23,8 +21,10 @@ const AdminPage = () => {
     const [selectedDeviceId, setSelectedDeviceId] = useState('');
     
     // Modal state
-    const [showRoleModal, setShowRoleModal] = useState(false);
-    const [roleChangeUser, setRoleChangeUser] = useState(null);
+    const [showUserModal, setShowUserModal] = useState(false);
+    const [editingUser, setEditingUser] = useState(null);
+    const [showDeviceModal, setShowDeviceModal] = useState(false);
+    const [editingDevice, setEditingDevice] = useState(null);
 
     useEffect(() => {
         fetchUsers();
@@ -64,14 +64,28 @@ const AdminPage = () => {
         try {
             await userService.create({ 
                 name: newUsername,
-                address: 'Default Address',
-                age: 25
+                age: Number(newUserAge)
             });
             setNewUsername('');
-            setNewPassword('');
+            setNewUserAge('');
             fetchUsers();
         } catch (error) {
             alert('Failed to create user: ' + (error.response?.data?.message || error.message));
+        }
+    };
+
+    const handleUpdateUser = async () => {
+        if (!editingUser) return;
+        try {
+            await userService.update(editingUser.id, {
+                name: editingUser.name,
+                age: Number(editingUser.age)
+            });
+            setShowUserModal(false);
+            setEditingUser(null);
+            fetchUsers();
+        } catch (error) {
+            alert('Failed to update user: ' + (error.response?.data?.message || error.message));
         }
     };
 
@@ -86,21 +100,9 @@ const AdminPage = () => {
         }
     };
 
-    const openRoleModal = (user) => {
-        setRoleChangeUser(user);
-        setUserIdForRoleChange(user.id);
-        setSelectedUserRole(user.role);
-        setShowRoleModal(true);
-    };
-
-    const handleChangeRole = async () => {
-        try {
-            await userService.changeRole(userIdForRoleChange, selectedUserRole);
-            setShowRoleModal(false);
-            fetchUsers();
-        } catch (error) {
-            alert('Failed to change user role: ' + (error.response?.data?.message || error.message));
-        }
+    const openUserModal = (user) => {
+        setEditingUser(user ? { ...user } : { name: '', age: '' });
+        setShowUserModal(true);
     };
 
     const handleCreateDevice = async (e) => {
@@ -108,15 +110,28 @@ const AdminPage = () => {
         try {
             await deviceService.create({ 
                 name: deviceName, 
-                maxConsumption: Number(maxConsumption),
-                description: 'New Device',
-                address: 'Default Address'
+                maxConsumption: Number(maxConsumption)
             });
             setDeviceName('');
             setMaxConsumption('');
             fetchDevices();
         } catch (error) {
             alert('Failed to create device: ' + (error.response?.data?.message || error.message));
+        }
+    };
+
+    const handleUpdateDevice = async () => {
+        if (!editingDevice) return;
+        try {
+            await deviceService.update(editingDevice.id, {
+                name: editingDevice.name,
+                maxConsumption: Number(editingDevice.maxConsumption)
+            });
+            setShowDeviceModal(false);
+            setEditingDevice(null);
+            fetchDevices();
+        } catch (error) {
+            alert('Failed to update device: ' + (error.response?.data?.message || error.message));
         }
     };
 
@@ -129,6 +144,11 @@ const AdminPage = () => {
                 alert('Failed to delete device: ' + (error.response?.data?.message || error.message));
             }
         }
+    };
+
+    const openDeviceModal = (device) => {
+        setEditingDevice(device ? { ...device } : { name: '', maxConsumption: '' });
+        setShowDeviceModal(true);
     };
 
     const handleAssignDevice = async (e) => {
@@ -180,12 +200,12 @@ const AdminPage = () => {
                                             />
                                         </Form.Group>
                                         <Form.Group className="mb-3">
-                                            <Form.Label className="fw-semibold">Password</Form.Label>
+                                            <Form.Label className="fw-semibold">Age</Form.Label>
                                             <Form.Control 
-                                                type="password" 
-                                                placeholder="Enter password" 
-                                                value={newPassword} 
-                                                onChange={(e) => setNewPassword(e.target.value)} 
+                                                type="number" 
+                                                placeholder="Enter age" 
+                                                value={newUserAge} 
+                                                onChange={(e) => setNewUserAge(e.target.value)} 
                                                 required 
                                             />
                                         </Form.Group>
@@ -206,8 +226,8 @@ const AdminPage = () => {
                                         <thead className="table-light">
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Username</th>
-                                                <th>Role</th>
+                                                <th>Name</th>
+                                                <th>Age</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -215,20 +235,16 @@ const AdminPage = () => {
                                             {users.map(user => (
                                                 <tr key={user.id}>
                                                     <td>{user.id}</td>
-                                                    <td className="fw-semibold">{user.username}</td>
-                                                    <td>
-                                                        <Badge bg={user.role === 'ADMIN' ? 'danger' : 'success'}>
-                                                            {user.role}
-                                                        </Badge>
-                                                    </td>
+                                                    <td className="fw-semibold">{user.name}</td>
+                                                    <td>{user.age}</td>
                                                     <td>
                                                         <Button 
                                                             variant="outline-primary" 
                                                             size="sm" 
                                                             className="me-2"
-                                                            onClick={() => openRoleModal(user)}
+                                                            onClick={() => openUserModal(user)}
                                                         >
-                                                            Change Role
+                                                            Edit
                                                         </Button>
                                                         <Button 
                                                             variant="outline-danger" 
@@ -312,6 +328,14 @@ const AdminPage = () => {
                                                     </td>
                                                     <td>
                                                         <Button 
+                                                            variant="outline-primary" 
+                                                            size="sm" 
+                                                            className="me-2"
+                                                            onClick={() => openDeviceModal(device)}
+                                                        >
+                                                            Edit
+                                                        </Button>
+                                                        <Button 
                                                             variant="outline-danger" 
                                                             size="sm" 
                                                             onClick={() => handleDeleteDevice(device.id)}
@@ -349,7 +373,7 @@ const AdminPage = () => {
                                                 <option value="">Choose a user...</option>
                                                 {users.map(user => (
                                                     <option key={user.id} value={user.id}>
-                                                        {user.username} ({user.role})
+                                                        {user.name}
                                                     </option>
                                                 ))}
                                             </Form.Select>
@@ -380,35 +404,76 @@ const AdminPage = () => {
                 </Tab>
             </Tabs>
 
-            {/* Role Change Modal */}
-            <Modal show={showRoleModal} onHide={() => setShowRoleModal(false)} centered>
+            {/* User Edit Modal */}
+            <Modal show={showUserModal} onHide={() => setShowUserModal(false)} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title>Change User Role</Modal.Title>
+                    <Modal.Title>Edit User</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    {roleChangeUser && (
-                        <>
-                            <p>Change role for user: <strong>{roleChangeUser.username}</strong></p>
-                            <Form.Group>
-                                <Form.Label className="fw-semibold">Select New Role</Form.Label>
-                                <Form.Select 
-                                    value={selectedUserRole}
-                                    onChange={(e) => setSelectedUserRole(e.target.value)}
-                                    size="lg"
-                                >
-                                    <option value="CLIENT">CLIENT</option>
-                                    <option value="ADMIN">ADMIN</option>
-                                </Form.Select>
+                    {editingUser && (
+                        <Form>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="fw-semibold">Name</Form.Label>
+                                <Form.Control 
+                                    type="text" 
+                                    value={editingUser.name} 
+                                    onChange={(e) => setEditingUser({...editingUser, name: e.target.value})} 
+                                />
                             </Form.Group>
-                        </>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="fw-semibold">Age</Form.Label>
+                                <Form.Control 
+                                    type="number" 
+                                    value={editingUser.age} 
+                                    onChange={(e) => setEditingUser({...editingUser, age: e.target.value})} 
+                                />
+                            </Form.Group>
+                        </Form>
                     )}
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowRoleModal(false)}>
+                    <Button variant="secondary" onClick={() => setShowUserModal(false)}>
                         Cancel
                     </Button>
-                    <Button variant="primary" onClick={handleChangeRole}>
-                        Update Role
+                    <Button variant="primary" onClick={handleUpdateUser}>
+                        Save Changes
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            {/* Device Edit Modal */}
+            <Modal show={showDeviceModal} onHide={() => setShowDeviceModal(false)} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Edit Device</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    {editingDevice && (
+                        <Form>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="fw-semibold">Device Name</Form.Label>
+                                <Form.Control 
+                                    type="text" 
+                                    value={editingDevice.name} 
+                                    onChange={(e) => setEditingDevice({...editingDevice, name: e.target.value})} 
+                                />
+                            </Form.Group>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="fw-semibold">Max Consumption (W)</Form.Label>
+                                <Form.Control 
+                                    type="number" 
+                                    value={editingDevice.maxConsumption} 
+                                    onChange={(e) => setEditingDevice({...editingDevice, maxConsumption: e.target.value})} 
+                                />
+                            </Form.Group>
+                        </Form>
+                    )}
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowDeviceModal(false)}>
+                        Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleUpdateDevice}>
+                        Save Changes
                     </Button>
                 </Modal.Footer>
             </Modal>

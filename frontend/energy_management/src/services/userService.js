@@ -3,23 +3,23 @@ import axios from 'axios';
 const API_URL = '/api/users';
 
 const getAll = () => {
-    return axios.get(API_URL);
+    return axios.get(`${API_URL}/people`);
 };
 
 const getById = (id) => {
-    return axios.get(`${API_URL}/${id}`);
+    return axios.get(`${API_URL}/people/${id}`);
 };
 
 const create = (data) => {
-    return axios.post(API_URL, data);
+    return axios.post(`${API_URL}/people`, data);
 };
 
 const update = (id, data) => {
-    return axios.put(`${API_URL}/${id}`, data);
+    return axios.put(`${API_URL}/people/${id}`, data);
 };
 
 const remove = (id) => {
-    return axios.delete(`${API_URL}/${id}`);
+    return axios.delete(`${API_URL}/people/${id}`);
 };
 
 const getDevicesForUser = (userId) => {

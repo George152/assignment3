@@ -27,7 +27,7 @@ const getDevicesForUser = (userId) => {
 };
 
 const assignDeviceToUser = (userId, deviceId) => {
-    return axios.post(`/api/users/${userId}/devices/${deviceId}`);
+    return axios.post(`/api/users/${userId}/devices`, { deviceId });
 };
 
 const unassignDeviceFromUser = (userId, deviceId) => {
