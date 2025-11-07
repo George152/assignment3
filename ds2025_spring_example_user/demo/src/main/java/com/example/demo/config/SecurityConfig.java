@@ -25,9 +25,22 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/v2/api-docs",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/swagger-resources",
+                                "/swagger-resources/**",
+                                "/configuration/ui",
+                                "/configuration/security",
+                                "/swagger-ui/**",
+                                "/webjars/**",
+                                "/swagger-ui.html",
+                                "/swagger/**"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/people/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/people/**").hasAnyRole("ADMIN", "CLIENT")
-                        .requestMatchers("/people/**").hasRole("ADMIN")
+                        .requestMatchers("/people/**")
+                        .hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

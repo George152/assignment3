@@ -6,6 +6,11 @@ import com.example.auth.dto.RegisterRequest;
 import com.example.auth.entity.Role;
 import com.example.auth.repository.UserRepository;
 import com.example.auth.entity.User;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
+
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,6 +45,18 @@ public class AuthController {
         this.restTemplate = restTemplate;
     }
 
+    // Login
+    @Operation(summary = "Login", description = "Authenticate user and return JWT")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "JWT token",
+                    content = @Content(mediaType = "text/plain", schema = @Schema(type = "string"))),
+            @ApiResponse(responseCode = "401", description = "Invalid credentials")
+    })
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "Login payload",
+            content = @Content(schema = @Schema(implementation = com.example.auth.dto.LoginRequest.class))
+    )
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
         Optional<User> userOptional = userRepository.findByUsername(loginRequest.getUsername());
@@ -52,6 +70,18 @@ public class AuthController {
         return ResponseEntity.ok(jwt);
     }
 
+
+    // Register
+    @Operation(summary = "Register", description = "Create new user")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User registered successfully"),
+            @ApiResponse(responseCode = "409", description = "Username already in use")
+    })
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "Register payload",
+            content = @Content(schema = @Schema(implementation = com.example.auth.dto.RegisterRequest.class))
+    )
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest) {
         if (userRepository.findByUsername(registerRequest.getUsername()).isPresent()) {
@@ -80,6 +110,13 @@ public class AuthController {
         return ResponseEntity.ok("User registered successfully");
     }
 
+    // Validate (header param)
+    @Operation(summary = "Validate token", description = "Validate JWT and return user info in headers")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Valid token"),
+            @ApiResponse(responseCode = "401", description = "Missing Authorization header"),
+            @ApiResponse(responseCode = "403", description = "Invalid token")
+    })
     @GetMapping("/validate")
     public ResponseEntity<?> validateToken(
             @RequestHeader(value = "Authorization", required = false) String authorization) {
