@@ -1,93 +1,160 @@
-# DS2025_30643_Munteanu_George_Assignment_1
+⚡ Energy Management System (Distributed Systems - Assignment 2) ⚡
 
+This project implements an Energy Management System as required for the Distributed Systems course. It allows authenticated users to monitor and manage smart energy metering devices through a web interface. The system follows a microservices architecture, with containerized services orchestrated via Docker Compose and Traefik as the reverse proxy/API gateway.
 
+📋 Contents
 
-## Getting started
+- [Architecture Overview](#️-architecture-overview)
+- [Features](#-features)
+- [Technologies Used](#️-technologies-used)
+- [Prerequisites](#-prerequisites)
+- [Configuration](#️-configuration)
+- [Getting Started](#-getting-started)
+- [Project Structure](#-project-structure)
+- [API Documentation (Swagger UI)](#-api-documentation-swagger-ui)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+🏛️ Architecture Overview
+The system consists of several loosely coupled microservices:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Frontend (Web Client):** A React-based single-page application providing the user interface. It manages user interactions and enforces role-based access control.
 
-## Add your files
+- **Traefik (API Gateway & Reverse Proxy):** The single entry point for all incoming requests. It routes traffic to the appropriate backend service or the frontend.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **Authentication Service:** Handles user registration and login, storing credentials securely and issuing JWT tokens.
+
+- **User Management Service:** Provides CRUD operations for user profiles (like name and role).
+
+- **Device Management Service:** Provides CRUD operations for smart energy metering devices and handles their assignment to users.
+
+- **Databases:** Each backend service has its own dedicated PostgreSQL database for data persistence.
+
+(For a visual representation, see the Deployment Diagram provided separately)
+
+✨ Features
+
+- **Role-Based Access Control:**
+
+  - **Administrator:** Full CRUD operations on Users and Devices, including assigning devices to users.
+
+  - **Client:** View devices assigned to their account.
+
+- **JWT Authentication:** Secure login mechanism via the Authentication Service.
+
+- **Microservices Architecture:** Independent, scalable services for better maintainability.
+
+- **Containerized Deployment:** Easily deployable using Docker and Docker Compose.
+
+- **Centralized Request Routing:** Traefik manages incoming traffic efficiently.
+
+🛠️ Technologies Used
+
+- **Frontend:** React (Vite)
+- **Backend Microservices:** Java 25 with Spring Boot 3
+- **Databases:** PostgreSQL
+- **API Gateway/Reverse Proxy:** Traefik
+- **Containerization:** Docker & Docker Compose
+- **Database ORM:** Spring Data JPA (Hibernate)
+- **Frontend HTTP Client:** Axios
+
+📋 Prerequisites
+
+- Docker installed (Docker Desktop for Windows/Mac includes Docker Compose).
+- Git (for cloning the repository).
+
+⚙️ Configuration
+The system is configured using environment variables set in the `docker-compose.yml` file. For a standard run, you do not need to modify these.
+
+| Purpose     | Env Var                 | Service            | Default Value                                     |
+| :---------- | :---------------------- | :----------------- | :------------------------------------------------ |
+| DB User     | `POSTGRES_USER`         | All DBs            | `postgres`                                        |
+| DB Password | `POSTGRES_PASSWORD`     | All DBs            | `root`                                            |
+| DB Name     | `POSTGRES_DB`           | All DBs            | `auth_db`, `user_management`, `device_management` |
+| JWT Secret  | `JWT_SECRET`            | Auth, User, Device | (Passed from environment)                         |
+| Service URL | `SPRING_DATASOURCE_URL` | All Services       | `jdbc:postgresql://<db-container>:5432/<db_name>` |
+
+🚀 Getting Started
+
+1.  **Clone the Repository:**
+
+    ```bash
+    git clone <your-repository-url>
+    cd <repository-folder-name>
+    ```
+
+2.  **Create Environment File:**
+    Create a `.env` file in the root directory of the project and add a secret key for JWT token generation.
+
+    ```env
+    JWT_SECRET=your-super-secret-key-that-is-long-and-secure
+    ```
+
+3.  **Build and Run Services:**
+    This command will build the Docker images for all services and start the containers.
+
+    ```bash
+    docker-compose up --build -d
+    ```
+
+    - `--build`: Forces rebuilding of images. Useful after code changes.
+    - `-d`: Runs containers in detached mode (in the background).
+
+    _Note: You do not need to create the databases manually. Docker Compose will automatically create the PostgreSQL containers and databases based on the environment variables._
+
+4.  **Access the Application:**
+
+    - The **Frontend Application** is accessible at: http://localhost
+    - The **Traefik Dashboard** (for monitoring routes) is available at: http://localhost:8080
+
+5.  **Default Admin User:**
+
+    The system does not create a default user. The first user must be registered via the frontend's Register/Login page.
+
+    **IMPORTANT:** The first user registered is automatically assigned the `ADMINISTRATOR` role. Subsequent users will be `CLIENT` by default.
+
+6.  **Stopping the Application:**
+    To stop all running containers:
+
+    ```bash
+    docker-compose down
+    ```
+
+    To stop and remove all data (databases will be reset):
+
+    ```bash
+    docker-compose down -v
+    ```
+
+📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/georgemnt/ds2025_30643_munteanu_george_assignment_1.git
-git branch -M main
-git push -uf origin main
+.
+├── auth/                             # Authentication microservice (Spring Boot)
+├── ds2025_spring_example_device/     # Device Management microservice (Spring Boot)
+├── ds2025_spring_example_user/       # User Management microservice (Spring Boot)
+├── frontend/
+│   └── energy_management/            # Frontend application (React)
+├── dynamic/                          # Traefik dynamic configuration
+├── logs/                             # Log files
+├── docker-compose.yml                # Main Docker Compose file
+├── traefik.yml                       # Traefik static configuration
+└── README.md
 ```
 
-## Integrate with your tools
+📚 API Documentation (Swagger UI)
+Each Spring Boot backend service provides automatic interactive API documentation. Access them via the following paths (routed by Traefik):
 
-- [ ] [Set up project integrations](https://gitlab.com/georgemnt/ds2025_30643_munteanu_george_assignment_1/-/settings/integrations)
+- **Auth Service:** http://localhost:8083/auth/swagger-ui/index.html
 
-## Collaborate with your team
+- **User Service:** http://localhost:8081/users/swagger-ui/index.html
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- **Device Service:** http://localhost:8082/devices/swagger-ui/index.html
 
-## Test and Deploy
+You can use these interfaces to test the API endpoints directly.
 
-Use the built-in continuous integration in GitLab.
+**How to Test Protected Endpoints:**
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1.  Go to the **Auth Service** docs, register a user, and then log in using the `/auth/login` endpoint.
+2.  Copy the `token` you receive in the response.
+3.  On the docs page for another service (e.g., User Service), click the "Authorize" button at the top right.
+4.  In the popup, paste the token into the "Value" field and click "Authorize".
+5.  You can now execute the protected endpoints that require authentication.
