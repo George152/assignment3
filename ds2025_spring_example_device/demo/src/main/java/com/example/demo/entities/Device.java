@@ -6,6 +6,8 @@ import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -28,30 +30,55 @@ public class Device implements Serializable {
     @Column(name = "max_consumption", nullable = false)
     private Double maxConsumption;
 
-    @Column(name = "user_id")
-    private UUID userId;
+    @OneToMany(mappedBy = "device", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Set<DeviceAssignment> assignments = new HashSet<>();
 
-    public Device() {}
+    public Device() {
+    }
 
-    public Device(String name, String description, Double maxConsumption, UUID userId) {
+    public Device(String name, String description, Double maxConsumption) {
         this.name = name;
         this.description = description;
         this.maxConsumption = maxConsumption;
-        this.userId = userId;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
+    public UUID getId() {
+        return id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getName() {
+        return name;
+    }
 
-    public Double getMaxConsumption() { return maxConsumption; }
-    public void setMaxConsumption(Double maxConsumption) { this.maxConsumption = maxConsumption; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public UUID getUserId() { return userId; }
-    public void setUserId(UUID userId) { this.userId = userId; }
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Double getMaxConsumption() {
+        return maxConsumption;
+    }
+
+    public void setMaxConsumption(Double maxConsumption) {
+        this.maxConsumption = maxConsumption;
+    }
+
+    public Set<DeviceAssignment> getAssignments() {
+        return assignments;
+    }
+
+    public void setAssignments(Set<DeviceAssignment> assignments) {
+        this.assignments = assignments;
+    }
 }

@@ -23,15 +23,15 @@ const remove = (id) => {
 };
 
 const getDevicesForUser = (userId) => {
-    return axios.get(`/api/users/${userId}/devices`);
+    return axios.get(`/api/users/people/${userId}/devices`);
 };
 
 const assignDeviceToUser = (userId, deviceId) => {
-    return axios.post(`/api/users/${userId}/devices`, { deviceId });
+    return axios.put(`/api/users/people/${userId}/devices/${deviceId}`);
 };
 
 const unassignDeviceFromUser = (userId, deviceId) => {
-    return axios.delete(`/api/users/${userId}/devices/${deviceId}`);
+    return axios.delete(`/api/users/people/${userId}/devices/${deviceId}`);
 };
 
 const deviceService = {

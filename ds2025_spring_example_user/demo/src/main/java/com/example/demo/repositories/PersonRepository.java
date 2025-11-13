@@ -25,4 +25,7 @@ public interface PersonRepository extends JpaRepository<Person, UUID> {
             "AND p.age >= 60  ")
     Optional<Person> findSeniorsByName(@Param("name") String name);
 
+    @Query("SELECT p FROM Person p JOIN p.deviceIds d WHERE d = :deviceId")
+    List<Person> findAllByDeviceId(@Param("deviceId") UUID deviceId);
+
 }

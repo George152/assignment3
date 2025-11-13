@@ -37,8 +37,8 @@ public class SecurityConfig {
                                 "/webjars/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/device/**").hasAnyRole("ADMIN", "CLIENT")
-                        .requestMatchers("/device/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/devices/**").hasAnyRole("ADMIN", "CLIENT")
+                        .requestMatchers("/devices/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

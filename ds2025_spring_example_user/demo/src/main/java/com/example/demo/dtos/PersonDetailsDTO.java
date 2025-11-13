@@ -1,11 +1,12 @@
 package com.example.demo.dtos;
 
-
 import com.example.demo.dtos.validators.annotation.AgeLimit;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 public class PersonDetailsDTO {
@@ -20,10 +21,12 @@ public class PersonDetailsDTO {
     @AgeLimit(value = 18)
     private Integer age;
 
+    private Set<UUID> deviceIds = new HashSet<>();
+
     public PersonDetailsDTO() {
     }
 
-    public PersonDetailsDTO( String name, String address, int age) {
+    public PersonDetailsDTO(String name, String address, int age) {
         this.name = name;
         this.address = address;
         this.age = age;
@@ -64,22 +67,33 @@ public class PersonDetailsDTO {
         return age;
     }
 
-    public void setAge(int age) {
+    public void setAge(Integer age) {
         this.age = age;
+    }
+
+    public Set<UUID> getDeviceIds() {
+        return deviceIds;
+    }
+
+    public void setDeviceIds(Set<UUID> deviceIds) {
+        this.deviceIds = deviceIds;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
         PersonDetailsDTO that = (PersonDetailsDTO) o;
         return age == that.age &&
                 Objects.equals(name, that.name) &&
-                Objects.equals(address, that.address);
+                Objects.equals(address, that.address) &&
+                Objects.equals(deviceIds, that.deviceIds);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, address, age);
+        return Objects.hash(name, address, age, deviceIds);
     }
 }

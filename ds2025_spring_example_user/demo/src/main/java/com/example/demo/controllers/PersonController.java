@@ -1,5 +1,6 @@
 package com.example.demo.controllers;
 
+import com.example.demo.dtos.DeviceSummaryDTO;
 import com.example.demo.dtos.PersonDTO;
 import com.example.demo.dtos.PersonDetailsDTO;
 import com.example.demo.services.PersonService;
@@ -67,6 +68,21 @@ public class PersonController {
         PersonDetailsDTO updatedPerson = personService.findPersonById(updatedId);
 
         return ResponseEntity.ok(updatedPerson);
+    }
+
+    @GetMapping("/{id}/devices")
+    public ResponseEntity<List<DeviceSummaryDTO>> getDevicesForPerson(@PathVariable UUID id) {
+        return ResponseEntity.ok(personService.findDevicesForPerson(id));
+    }
+
+    @PutMapping("/{id}/devices/{deviceId}")
+    public ResponseEntity<PersonDetailsDTO> assignDevice(@PathVariable UUID id, @PathVariable UUID deviceId) {
+        return ResponseEntity.ok(personService.assignDevice(id, deviceId));
+    }
+
+    @DeleteMapping("/{id}/devices/{deviceId}")
+    public ResponseEntity<PersonDetailsDTO> unassignDevice(@PathVariable UUID id, @PathVariable UUID deviceId) {
+        return ResponseEntity.ok(personService.unassignDevice(id, deviceId));
     }
 
 }

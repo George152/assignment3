@@ -23,7 +23,7 @@ const remove = (id) => {
 };
 
 const getDevicesForUser = (userId) => {
-    return axios.get(`${API_URL}/${userId}/devices`);
+    return axios.get(`${API_URL}/people/${userId}/devices`);
 };
 
 const changeRole = (userId, role) => {

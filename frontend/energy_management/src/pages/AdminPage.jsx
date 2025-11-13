@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Container, Row, Col, Form, Button, Card, Tab, Tabs, Table, Badge, Modal } from 'react-bootstrap';
 import userService from '../services/userService';
 import deviceService from '../services/deviceService';
@@ -181,6 +181,14 @@ const AdminPage = () => {
         }
     };
 
+    const deviceLookup = useMemo(() => {
+        const map = new Map();
+        devices.forEach((device) => {
+            map.set(device.id, device);
+        });
+        return map;
+    }, [devices]);
+
     const handleAssignDevice = async (e) => {
         e.preventDefault();
         if (!selectedUserId || !selectedDeviceId) {
@@ -192,8 +200,23 @@ const AdminPage = () => {
             alert('Device assigned successfully!');
             setSelectedUserId('');
             setSelectedDeviceId('');
+            fetchUsers();
+            fetchDevices();
         } catch (error) {
             alert('Failed to assign device: ' + (error.response?.data?.message || error.message));
+        }
+    };
+
+    const handleUnassignDevice = async (userId, deviceId) => {
+        if (!userId || !deviceId) {
+            return;
+        }
+        try {
+            await deviceService.unassignDeviceFromUser(userId, deviceId);
+            fetchUsers();
+            fetchDevices();
+        } catch (error) {
+            alert('Failed to unassign device: ' + (error.response?.data?.message || error.message));
         }
     };
 
@@ -409,7 +432,7 @@ const AdminPage = () => {
                 {/* ASSIGN DEVICES TAB */}
                 <Tab eventKey="assign" title="🔗 Assign Devices">
                     <Row className="justify-content-center">
-                        <Col lg={6}>
+                        <Col lg={6} className="mb-4">
                             <Card className="shadow-sm border-0">
                                 <Card.Header className="bg-info text-white">
                                     <h5 className="mb-0">Assign Device to User</h5>
@@ -450,6 +473,53 @@ const AdminPage = () => {
                                             Assign Device
                                         </Button>
                                     </Form>
+                                </Card.Body>
+                            </Card>
+                        </Col>
+                    </Row>
+
+                    <Row className="mt-4">
+                        <Col>
+                            <Card className="shadow-sm border-0">
+                                <Card.Header className="bg-light">
+                                    <h5 className="mb-0">Current Assignments</h5>
+                                </Card.Header>
+                                <Card.Body>
+                                    {users.map(user => (
+                                        <div key={user.id} className="mb-4">
+                                            <h6 className="fw-bold">{user.name}</h6>
+                                            {user.deviceIds && user.deviceIds.length > 0 ? (
+                                                <ul className="list-group">
+                                                    {user.deviceIds.map(deviceId => {
+                                                        const device = deviceLookup.get(deviceId);
+                                                        if (!device) return null;
+                                                        return (
+                                                            <li key={deviceId} className="list-group-item d-flex justify-content-between align-items-center">
+                                                                <div>
+                                                                    {device.name}
+                                                                    <Badge bg="warning" text="dark" className="ms-2">
+                                                                        {device.maxConsumption}W
+                                                                    </Badge>
+                                                                </div>
+                                                                <Button
+                                                                    variant="outline-danger"
+                                                                    size="sm"
+                                                                    onClick={() => handleUnassignDevice(user.id, deviceId)}
+                                                                >
+                                                                    Unassign
+                                                                </Button>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            ) : (
+                                                <p className="text-muted">No devices assigned to this user.</p>
+                                            )}
+                                        </div>
+                                    ))}
+                                    {users.length === 0 && (
+                                        <p className="text-muted text-center">No users found.</p>
+                                    )}
                                 </Card.Body>
                             </Card>
                         </Col>
