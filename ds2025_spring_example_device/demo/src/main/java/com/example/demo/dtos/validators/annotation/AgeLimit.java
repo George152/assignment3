@@ -17,8 +17,8 @@ import java.lang.annotation.*;
 @Documented
 @Constraint(validatedBy = AgeValidator.class)
 public @interface AgeLimit {
-    int value() default 18;                        // min age
-    String message() default "the age must be at least {value}";
+    int value() default 0;                         // minimum allowed
+    String message() default "value must be greater than {value}";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

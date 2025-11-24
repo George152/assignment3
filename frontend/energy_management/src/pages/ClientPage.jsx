@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Badge, Alert, Spinner } from 'react-bootstrap';
 import authService from '../services/auth';
 import deviceService from '../services/deviceService';
+import userService from '../services/userService';
 
 const ClientPage = () => {
     const [devices, setDevices] = useState([]);
@@ -10,22 +11,38 @@ const ClientPage = () => {
     const [username, setUsername] = useState('');
 
     useEffect(() => {
-        // Get username immediately
-        const currentUser = authService.getCurrentUser();
-        if (currentUser) {
-            setUsername(currentUser.username || 'User');
-        }
-        
         const fetchDevices = async () => {
+            const currentUser = authService.getCurrentUser();
+            if (currentUser) {
+                setUsername(currentUser.username || 'User');
+            }
+
             try {
-                console.log('Current User:', currentUser); // Debug log
-                
-                if (currentUser && currentUser.id) {
-                    const response = await deviceService.getDevicesForUser(currentUser.id);
-                    setDevices(response.data);
-                } else {
+                if (!currentUser) {
                     setError('Could not identify user. Please log in again.');
+                    return;
                 }
+
+                const normalizedName = (currentUser.username || '').trim().toLowerCase();
+                const usersResponse = await userService.getAll();
+                const matchingUsers = (usersResponse.data || []).filter((person) =>
+                    (person.name || '').trim().toLowerCase() === normalizedName
+                );
+
+                if (matchingUsers.length === 0) {
+                    setError('Could not identify user profile. Please log in again.');
+                    return;
+                }
+
+                const matchedUser = matchingUsers.find((p) => (p.deviceIds || []).length > 0) || matchingUsers[0];
+
+                if (!matchedUser) {
+                    setError('Could not identify user profile. Please log in again.');
+                    return;
+                }
+
+                const response = await deviceService.getDevicesForUser(matchedUser.id);
+                setDevices(response.data);
             } catch (err) {
                 setError('Failed to load devices. The server might be down or you have no assigned devices.');
                 console.error('Error fetching devices:', err);
@@ -62,32 +79,30 @@ const ClientPage = () => {
                 </Alert>
             ) : (
                 <Row>
-                    {devices.map((device) => (
+                    {devices.map((device, index) => (
                         <Col key={device.id} md={6} lg={4} className="mb-4">
-                            <Card className="shadow-sm border-0 h-100" style={{ borderRadius: '1rem' }}>
+                            <Card className="h-100 shadow-sm border-0" style={{ borderRadius: '18px', overflow: 'hidden' }}>
+                                <div className="px-4 pt-3 d-flex justify-content-between align-items-center" style={{ background: '#f7f9fc' }}>
+                                    <span className="text-muted small">Device #{index + 1}</span>
+                                    <Badge bg="success" pill className="px-3 py-2">Active</Badge>
+                                </div>
                                 <Card.Body className="p-4">
-                                    <div className="d-flex justify-content-between align-items-start mb-3">
-                                        <h5 className="fw-bold mb-0">{device.name}</h5>
-                                        <Badge bg="success" pill>Active</Badge>
-                                    </div>
-                                    <div className="mb-3">
-                                        <p className="text-muted small mb-1">Device ID</p>
-                                        <p className="fw-semibold mb-0">#{device.id}</p>
+                                    <div className="text-center mb-3">
+                                        <h5 className="fw-bold mb-1">{device.name}</h5>
+                                        <p className="text-muted small mb-0">{device.address || 'Address not set'}</p>
                                     </div>
                                     <div className="mb-3">
                                         <p className="text-muted small mb-1">Description</p>
                                         <p className="mb-0">{device.description || 'No description available'}</p>
                                     </div>
-                                    <div className="mb-3">
-                                        <p className="text-muted small mb-1">Address</p>
-                                        <p className="mb-0">{device.address || 'Not specified'}</p>
-                                    </div>
-                                    <div className="p-3 bg-light rounded">
+                                    <div className="p-3 rounded" style={{ background: '#eef2fa' }}>
                                         <p className="text-muted small mb-1">Max Energy Consumption</p>
-                                        <h4 className="text-primary mb-0">
-                                            {device.maxEnergyConsumption || device.maxConsumption || 'N/A'} 
-                                            <span className="fs-6 text-muted"> kWh</span>
-                                        </h4>
+                                        <div className="d-flex align-items-baseline gap-2">
+                                            <h4 className="mb-0 text-primary">
+                                                {device.maxEnergyConsumption || device.maxConsumption || 'N/A'}
+                                            </h4>
+                                            <span className="text-muted">kWh</span>
+                                        </div>
                                     </div>
                                 </Card.Body>
                             </Card>

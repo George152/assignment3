@@ -2,6 +2,7 @@ package com.example.demo.dtos;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import com.example.demo.dtos.validators.annotation.AgeLimit;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -17,6 +18,7 @@ public class DeviceDetailsDTO {
     private String description;
 
     @NotNull(message = "Max consumption is required")
+    @AgeLimit(value = 0, message = "Max consumption must be greater than 0")
     private Double maxConsumption;
 
     private UUID userId;

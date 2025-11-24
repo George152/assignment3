@@ -14,34 +14,22 @@ public class PersonBuilder {
     }
 
     public static PersonDTO toPersonDTO(Person person) {
-        Set<UUID> deviceIds = person.getDeviceIds() == null
-                ? new HashSet<>()
-                : new HashSet<>(person.getDeviceIds());
-
         return new PersonDTO(
                 person.getId(),
                 person.getName(),
                 person.getAddress(),
                 person.getAge(),
-                deviceIds);
+                new HashSet<>());
     }
 
     public static PersonDetailsDTO toPersonDetailsDTO(Person person) {
-        PersonDetailsDTO dto = new PersonDetailsDTO(person.getId(), person.getName(), person.getAddress(),
+        return new PersonDetailsDTO(person.getId(), person.getName(), person.getAddress(),
                 person.getAge());
-        if (person.getDeviceIds() != null) {
-            dto.setDeviceIds(new HashSet<>(person.getDeviceIds()));
-        }
-        return dto;
     }
 
     public static Person toEntity(PersonDetailsDTO personDetailsDTO) {
-        Person person = new Person(personDetailsDTO.getName(),
+        return new Person(personDetailsDTO.getName(),
                 personDetailsDTO.getAddress(),
                 personDetailsDTO.getAge());
-        if (personDetailsDTO.getDeviceIds() != null) {
-            person.setDeviceIds(new HashSet<>(personDetailsDTO.getDeviceIds()));
-        }
-        return person;
     }
 }

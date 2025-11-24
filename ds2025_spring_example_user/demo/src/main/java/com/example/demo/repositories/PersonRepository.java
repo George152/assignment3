@@ -16,6 +16,8 @@ public interface PersonRepository extends JpaRepository<Person, UUID> {
      */
     List<Person> findByName(String name);
 
+    Optional<Person> findFirstByName(String name);
+
     /**
      * Example: Custom query
      */
@@ -24,8 +26,4 @@ public interface PersonRepository extends JpaRepository<Person, UUID> {
             "WHERE p.name = :name " +
             "AND p.age >= 60  ")
     Optional<Person> findSeniorsByName(@Param("name") String name);
-
-    @Query("SELECT p FROM Person p JOIN p.deviceIds d WHERE d = :deviceId")
-    List<Person> findAllByDeviceId(@Param("deviceId") UUID deviceId);
-
 }

@@ -4,6 +4,7 @@ import axios from 'axios'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import App from './App.jsx'
+import authService from './services/auth'
 
 // Configure axios to include the JWT token in all requests
 axios.interceptors.request.use(
@@ -29,6 +30,18 @@ axios.interceptors.response.use(
   },
   (error) => {
     console.error('Axios response error:', error.response?.status, error.config?.url, error.response?.data);
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+    const isAuthPath = url.includes('/auth/login') || url.includes('/auth/register');
+
+    if (!isAuthPath && (status === 401 || status === 403)) {
+      // Clear any stale session and force re-authentication on auth failures
+      authService.logout();
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
+
     return Promise.reject(error);
   }
 );

@@ -59,6 +59,16 @@ public class DeviceClient {
         return Arrays.asList(body);
     }
 
+    public DeviceSummaryDTO getDevice(UUID deviceId, String authHeader) {
+        HttpEntity<Void> request = new HttpEntity<>(buildHeaders(authHeader));
+        ResponseEntity<DeviceSummaryDTO> response = restTemplate.exchange(
+                deviceServiceBaseUrl + "/devices/" + deviceId,
+                HttpMethod.GET,
+                request,
+                DeviceSummaryDTO.class);
+        return response.getBody();
+    }
+
     private HttpHeaders buildHeaders(String authHeader) {
         HttpHeaders headers = new HttpHeaders();
         if (authHeader != null && !authHeader.isBlank()) {

@@ -28,6 +28,16 @@ const AdminPage = () => {
     const [showDeviceModal, setShowDeviceModal] = useState(false);
     const [editingDevice, setEditingDevice] = useState(null);
 
+    const sortedUsers = useMemo(() => 
+        [...users].sort((a, b) => a.name.localeCompare(b.name)), 
+        [users]
+    );
+
+    const sortedDevices = useMemo(() => 
+        [...devices].sort((a, b) => a.name.localeCompare(b.name)), 
+        [devices]
+    );
+
     useEffect(() => {
         fetchUsers();
         fetchDevices();
@@ -289,7 +299,7 @@ const AdminPage = () => {
                                     <Table responsive hover className="mb-0">
                                         <thead className="table-light">
                                             <tr>
-                                                <th>ID</th>
+                                                <th>#</th>
                                                 <th>Name</th>
                                                 <th>Age</th>
                                                 <th>Address</th>
@@ -297,9 +307,9 @@ const AdminPage = () => {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {users.map(user => (
+                                            {sortedUsers.map((user, index) => (
                                                 <tr key={user.id}>
-                                                    <td>{user.id}</td>
+                                                    <td>{index + 1}</td>
                                                     <td className="fw-semibold">{user.name}</td>
                                                     <td>{user.age}</td>
                                                     <td>{user.address}</td>
@@ -386,16 +396,16 @@ const AdminPage = () => {
                                     <Table responsive hover className="mb-0">
                                         <thead className="table-light">
                                             <tr>
-                                                <th>ID</th>
+                                                <th>#</th>
                                                 <th>Device Name</th>
                                                 <th>Max Consumption</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {devices.map(device => (
+                                            {sortedDevices.map((device, index) => (
                                                 <tr key={device.id}>
-                                                    <td>{device.id}</td>
+                                                    <td>{index + 1}</td>
                                                     <td className="fw-semibold">{device.name}</td>
                                                     <td>
                                                         <Badge bg="warning" text="dark">
@@ -447,7 +457,7 @@ const AdminPage = () => {
                                                 onChange={(e) => setSelectedUserId(e.target.value)}
                                             >
                                                 <option value="">Choose a user...</option>
-                                                {users.map(user => (
+                                                {sortedUsers.map(user => (
                                                     <option key={user.id} value={user.id}>
                                                         {user.name}
                                                     </option>
@@ -462,7 +472,7 @@ const AdminPage = () => {
                                                 onChange={(e) => setSelectedDeviceId(e.target.value)}
                                             >
                                                 <option value="">Choose a device...</option>
-                                                {devices.map(device => (
+                                                {sortedDevices.map(device => (
                                                     <option key={device.id} value={device.id}>
                                                         {device.name} ({device.maxConsumption}W)
                                                     </option>
@@ -485,9 +495,9 @@ const AdminPage = () => {
                                     <h5 className="mb-0">Current Assignments</h5>
                                 </Card.Header>
                                 <Card.Body>
-                                    {users.map(user => (
+                                    {sortedUsers.map((user, index) => (
                                         <div key={user.id} className="mb-4">
-                                            <h6 className="fw-bold">{user.name}</h6>
+                                            <h6 className="fw-bold">{index + 1}. {user.name}</h6>
                                             {user.deviceIds && user.deviceIds.length > 0 ? (
                                                 <ul className="list-group">
                                                     {user.deviceIds.map(deviceId => {

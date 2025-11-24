@@ -116,7 +116,7 @@ public class DeviceController {
         })
         public ResponseEntity<DeviceDetailsDTO> partialUpdateDevice(
                         @Parameter(description = "Device id", required = true) @PathVariable UUID id,
-                        @RequestBody DeviceDetailsDTO device) {
+                        @Valid @RequestBody DeviceDetailsDTO device) {
 
                 UUID updatedId = deviceService.partialUpdate(id, device);
                 DeviceDetailsDTO updatedDevice = deviceService.findDeviceById(updatedId);

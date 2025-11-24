@@ -37,6 +37,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger/**"
                         ).permitAll()
+                        .requestMatchers("/internal/sync/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/people/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/people/**").hasAnyRole("ADMIN", "CLIENT")
                         .requestMatchers("/people/**")

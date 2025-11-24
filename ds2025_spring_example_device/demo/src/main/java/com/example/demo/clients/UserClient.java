@@ -2,12 +2,15 @@ package com.example.demo.clients;
 
 import com.example.demo.handlers.exceptions.model.CustomException;
 import com.example.demo.handlers.exceptions.model.ResourceNotFoundException;
+import com.example.demo.dtos.PersonDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
@@ -27,13 +30,14 @@ public class UserClient {
         this.restTemplate = restTemplate;
     }
 
-    public void validateUser(UUID userId, String authHeader) {
+    public PersonDTO getPerson(UUID userId, String authHeader) {
         try {
-            restTemplate.exchange(
-                    userServiceBaseUrl + "/people/" + userId,
+            ResponseEntity<PersonDTO> response = restTemplate.exchange(
+                    userServiceBaseUrl + "/internal/sync/users/" + userId,
                     HttpMethod.GET,
                     buildEntity(authHeader),
-                    Void.class);
+                    PersonDTO.class);
+            return response.getBody();
         } catch (HttpStatusCodeException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new ResourceNotFoundException("User with id: " + userId);
@@ -71,6 +75,29 @@ public class UserClient {
                 HttpMethod.DELETE,
                 authHeader,
                 false);
+    }
+
+    public List<PersonDTO> getAllPeople(String authHeader) {
+        try {
+            ResponseEntity<List<PersonDTO>> response = restTemplate.exchange(
+                    userServiceBaseUrl + "/internal/sync/people",
+                    HttpMethod.GET,
+                    buildEntity(authHeader),
+                    new ParameterizedTypeReference<List<PersonDTO>>() {});
+            return response.getBody();
+        } catch (HttpStatusCodeException ex) {
+            throw new CustomException(
+                    "Unable to retrieve users from user service",
+                    HttpStatus.BAD_GATEWAY,
+                    "User",
+                    List.of("User service responded with status: " + ex.getStatusCode().value()));
+        } catch (ResourceAccessException ex) {
+            throw new CustomException(
+                    "User service is unavailable",
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "User",
+                    List.of(ex.getMessage()));
+        }
     }
 
     private void sendSyncRequest(String path, HttpMethod method, String authHeader, boolean failOnNotFound) {
