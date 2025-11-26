@@ -71,7 +71,7 @@ const ClientPage = () => {
             </div>
 
             {error && <Alert variant="warning">{error}</Alert>}
-            
+
             {!error && devices.length === 0 ? (
                 <Alert variant="info" className="text-center py-5">
                     <h4>No devices assigned yet</h4>
@@ -95,7 +95,7 @@ const ClientPage = () => {
                                         <p className="text-muted small mb-1">Description</p>
                                         <p className="mb-0">{device.description || 'No description available'}</p>
                                     </div>
-                                    <div className="p-3 rounded" style={{ background: '#eef2fa' }}>
+                                    <div className="p-3 rounded mb-3" style={{ background: '#eef2fa' }}>
                                         <p className="text-muted small mb-1">Max Energy Consumption</p>
                                         <div className="d-flex align-items-baseline gap-2">
                                             <h4 className="mb-0 text-primary">
@@ -103,6 +103,11 @@ const ClientPage = () => {
                                             </h4>
                                             <span className="text-muted">kWh</span>
                                         </div>
+                                    </div>
+                                    <div className="d-grid">
+                                        <a href={`/client/history/${device.id}`} className="btn btn-outline-primary">
+                                            View History
+                                        </a>
                                     </div>
                                 </Card.Body>
                             </Card>

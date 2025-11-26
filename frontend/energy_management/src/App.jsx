@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminPage from './pages/AdminPage';
 import ClientPage from './pages/ClientPage';
+import DeviceHistoryPage from './pages/DeviceHistoryPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
@@ -27,6 +28,7 @@ function App() {
                 {/* Protected Client Routes */}
                 <Route element={<ProtectedRoute allowedRoles={['CLIENT']} />}>
                     <Route path="/client" element={<ClientPage />} />
+                    <Route path="/client/history/:deviceId" element={<DeviceHistoryPage />} />
                 </Route>
 
                 {/* Catch all - redirect to login */}

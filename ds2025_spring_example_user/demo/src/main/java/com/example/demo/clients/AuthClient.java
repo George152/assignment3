@@ -16,7 +16,7 @@ public class AuthClient {
 
     private final RestTemplate restTemplate;
 
-    @Value("${external.auth-service.base-url:http://auth-service:8080}")
+    @Value("${external.auth-service.base-url:http://auth-service:8083}")
     private String authServiceBaseUrl;
 
     public AuthClient(RestTemplate restTemplate) {
@@ -32,7 +32,7 @@ public class AuthClient {
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         HttpEntity<Map<String, String>> entity = new HttpEntity<>(payload, headers);
-        restTemplate.exchange(authServiceBaseUrl + "/auth/register", HttpMethod.POST, entity, Void.class);
+        restTemplate.exchange(authServiceBaseUrl + "/auth/internal/sync-user", HttpMethod.POST, entity, Void.class);
     }
 
     public void deleteUser(String username) {

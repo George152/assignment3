@@ -51,15 +51,10 @@ public class AuthController {
     // Login
     @Operation(summary = "Login", description = "Authenticate user and return JWT")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "JWT token",
-                    content = @Content(mediaType = "text/plain", schema = @Schema(type = "string"))),
+            @ApiResponse(responseCode = "200", description = "JWT token", content = @Content(mediaType = "text/plain", schema = @Schema(type = "string"))),
             @ApiResponse(responseCode = "401", description = "Invalid credentials")
     })
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(
-            required = true,
-            description = "Login payload",
-            content = @Content(schema = @Schema(implementation = com.example.auth.dto.LoginRequest.class))
-    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true, description = "Login payload", content = @Content(schema = @Schema(implementation = com.example.auth.dto.LoginRequest.class)))
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
         Optional<User> userOptional = userRepository.findByUsername(loginRequest.getUsername());
@@ -76,18 +71,13 @@ public class AuthController {
         return ResponseEntity.ok(jwt);
     }
 
-
     // Register
     @Operation(summary = "Register", description = "Create new user")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User registered successfully"),
             @ApiResponse(responseCode = "409", description = "Username already in use")
     })
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(
-            required = true,
-            description = "Register payload",
-            content = @Content(schema = @Schema(implementation = com.example.auth.dto.RegisterRequest.class))
-    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true, description = "Register payload", content = @Content(schema = @Schema(implementation = com.example.auth.dto.RegisterRequest.class)))
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest) {
         if (userRepository.findByUsername(registerRequest.getUsername()).isPresent()) {
@@ -173,5 +163,22 @@ public class AuthController {
         }
         userRepository.delete(userOptional.get());
         return ResponseEntity.noContent().build();
+    }
+
+    // Internal Sync Endpoint (called by User Service)
+    @Operation(summary = "Sync User", description = "Create user from User Service (Internal)")
+    @PostMapping("/internal/sync-user")
+    public ResponseEntity<?> syncUser(@RequestBody RegisterRequest registerRequest) {
+        if (userRepository.findByUsername(registerRequest.getUsername()).isPresent()) {
+            return ResponseEntity.ok("User already exists"); // Idempotent success
+        }
+
+        User user = new User(
+                registerRequest.getUsername(),
+                passwordEncoder.encode(registerRequest.getPassword()),
+                Role.CLIENT); // Default role for synced users? Or pass role?
+
+        userRepository.save(user);
+        return ResponseEntity.ok("User synced successfully");
     }
 }
