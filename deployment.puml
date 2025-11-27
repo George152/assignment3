@@ -1,0 +1,110 @@
+@startuml
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+
+node "Client Workstation" {
+    [Browser] as Browser
+    [Simulator Script] as Simulator
+}
+
+node "Docker Host" {
+    package "Frontend Network" {
+        [React Frontend] as Frontend
+        note right of Frontend
+          Port: 3000 (Internal)
+          Exposed: 80 (via Traefik)
+        end note
+    }
+
+    package "Backend Network" {
+        component "API Gateway / Traefik" as Gateway #LightGray
+        note right of Gateway
+          Ports: 80, 443, 8080
+        end note
+
+        package "User Microservice" {
+            [User Service] as UserService
+            note bottom of UserService
+              Port: 8081
+              Routes:
+              POST /person
+              DELETE /person/{id}
+              GET /person
+            end note
+            database "User DB (PostgreSQL)" as UserDB
+            note bottom of UserDB : Port: 5433
+        }
+
+        package "Device Microservice" {
+            [Device Service] as DeviceService
+            note bottom of DeviceService
+              Port: 8082
+              Routes:
+              POST /device
+              DELETE /device/{id}
+              GET /device/user/{id}
+            end note
+            database "Device DB (PostgreSQL)" as DeviceDB
+            note bottom of DeviceDB : Port: 5434
+        }
+
+        package "Auth Microservice" {
+            [Auth Service] as AuthService
+            note bottom of AuthService
+              Port: 8083
+              Routes:
+              POST /auth/login
+              POST /auth/register
+            end note
+            database "Auth DB (PostgreSQL)" as AuthDB
+            note bottom of AuthDB : Port: 5435
+        }
+
+        package "Monitoring Microservice" {
+            [Monitoring Service] as MonitoringService
+            note bottom of MonitoringService
+              Port: 8084
+              Routes:
+              GET /monitoring/history
+              WS /ws/{id}
+            end note
+            database "Monitoring DB (PostgreSQL)" as MonitoringDB
+            note bottom of MonitoringDB : Port: 5436
+        }
+
+        queue "RabbitMQ Broker" as RabbitMQ
+        note bottom of RabbitMQ : Ports: 5672, 15672
+    }
+}
+
+' Client Interactions
+Browser --> Frontend : HTTP/React
+Browser --> Gateway : HTTP/REST
+Frontend --> Gateway : HTTP/REST
+
+' Simulator Interactions
+Simulator --> RabbitMQ : AMQP (device_data)
+
+' Gateway Routing
+Gateway --> UserService : HTTP :8081
+Gateway --> DeviceService : HTTP :8082
+Gateway --> AuthService : HTTP :8083
+Gateway --> MonitoringService : HTTP :8084 / WebSocket
+
+' Service Database Connections
+UserService ..> UserDB : JDBC :5432
+DeviceService ..> DeviceDB : JDBC :5432
+AuthService ..> AuthDB : JDBC :5432
+MonitoringService ..> MonitoringDB : SQL/TCP :5432
+
+' Inter-Service Communication (Synchronous)
+UserService --> AuthService : HTTP (Verify Token)
+DeviceService --> UserService : HTTP (Get User)
+
+' Inter-Service Communication (Asynchronous)
+UserService ..> RabbitMQ : Publish (User Events)
+DeviceService ..> RabbitMQ : Consume (UserDeleted)
+AuthService ..> RabbitMQ : Consume (User Sync)
+MonitoringService ..> RabbitMQ : Consume (Device Data)
+
+@enduml
