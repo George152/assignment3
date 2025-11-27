@@ -1,4 +1,4 @@
-⚡ Energy Management System (Distributed Systems - Assignment 1) ⚡
+⚡ Energy Management System (Distributed Systems - Assignment 2) ⚡
 
 This project implements an Energy Management System as required for the Distributed Systems course. It allows authenticated users to monitor and manage smart energy metering devices through a web interface. The system follows a microservices architecture, with containerized services orchestrated via Docker Compose and Traefik as the reverse proxy/API gateway.
 

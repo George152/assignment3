@@ -1,8 +1,0 @@
-Exception: '>' not supported between instances of 'MagicMock' and 'float'
-Traceback (most recent call last):
-  File "C:\Users\User\Documents\facultate\Anul 4 TI1\sem1\SD M Antal\lab\lab2\verify_logic.py", line 129, in test_aggregation_logic
-    process_device_data(mock_db, data1)
-  File "C:\Users\User\Documents\facultate\Anul 4 TI1\sem1\SD M Antal\lab\lab2\monitoring_service_python\consumer.py", line 123, in process_device_data
-    if device and device.max_consumption and hourly_record.energy_value > device.max_consumption:
-                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: '>' not supported between instances of 'MagicMock' and 'float'
