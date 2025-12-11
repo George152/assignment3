@@ -33,7 +33,10 @@ def sync_device(device_id, user_id=None, max_consumption=100.0):
 if __name__ == "__main__":
     # Load devices from json
     try:
-        with open("generator/devices.json", "r") as f:
+        # Try finding devices.json in simulator folder relative to this script
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        devices_path = os.path.join(base_dir, "..", "simulator", "devices.json")
+        with open(devices_path, "r") as f:
             data = json.load(f)
             for device_id in data.get("device_ids", []):
                 sync_device(device_id)

@@ -28,8 +28,11 @@ sys.modules['database'].Base = Base
 
 # Add paths to sys.path
 cwd = os.getcwd()
-generator_path = os.path.join(cwd, 'generator')
-monitoring_path = os.path.join(cwd, 'monitoring_service_python')
+# Assuming script is in scripts/ folder, go up one level then to target
+base_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.join(base_dir, "..")
+generator_path = os.path.join(project_root, 'simulator')
+monitoring_path = os.path.join(project_root, 'backend', 'monitoring_service')
 
 # Now import modules under test
 try:

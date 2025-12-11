@@ -43,7 +43,7 @@ services:
 
   user-service:
     build:
-      context: ./ds2025_spring_example_user/demo
+      context: ./backend/user_service/demo
       dockerfile: Dockerfile
     image: user-service:latest
     container_name: user-service
@@ -80,7 +80,7 @@ services:
 
   device-service:
     build:
-      context: ./ds2025_spring_example_device/demo
+      context: ./backend/device_service/demo
       dockerfile: Dockerfile
     image: device-service:latest
     container_name: device-service
@@ -117,7 +117,7 @@ services:
 
   auth-service:
     build:
-      context: ./auth
+      context: ./backend/auth_service
       dockerfile: Dockerfile
     image: auth-service:latest
     container_name: auth-service
@@ -180,7 +180,7 @@ services:
 
   monitoring-service:
     build:
-      context: ./monitoring_service_python
+      context: ./backend/monitoring_service
       dockerfile: Dockerfile
     image: monitoring-service:latest
     container_name: monitoring-service
