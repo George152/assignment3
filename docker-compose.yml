@@ -162,6 +162,49 @@ services:
     networks:
       - proxy-network
   # -------------------------------
+  # WEBSOCKET SERVICE
+  # -------------------------------
+  websocket-service:
+    build:
+      context: ./backend/websocket_service
+      dockerfile: Dockerfile
+    image: websocket-service:latest
+    container_name: websocket-service
+    ports:
+      - "8085:8085"
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_DEFAULT_USER: george
+      RABBITMQ_DEFAULT_PASS: root
+    depends_on:
+      - rabbitmq
+    networks:
+      - proxy-network
+
+  # -------------------------------
+  # CHAT SERVICE
+  # -------------------------------
+  chat-service:
+    build:
+      context: ./backend/chat_service
+      dockerfile: Dockerfile
+    image: chat-service:latest
+    container_name: chat-service
+    ports:
+      - "8086:8086"
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_DEFAULT_USER: george
+      RABBITMQ_DEFAULT_PASS: root
+      LLM_API_URL: http://host.docker.internal:11434/api/generate
+      LLM_API_KEY: ""
+      GEMINI_API_KEY: "${GEMINI_API_KEY}" # Read from .env file
+    depends_on:
+      - rabbitmq
+    networks:
+      - proxy-network
+
+  # -------------------------------
   # MONITORING SERVICE + POSTGRES
   # -------------------------------
   db-monitoring:

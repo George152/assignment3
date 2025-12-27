@@ -9,9 +9,7 @@ import uvicorn
 from typing import List
 from pydantic import BaseModel
 from uuid import UUID
-from websocket_manager import manager
-import asyncio
-from fastapi import WebSocket
+
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -28,19 +26,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.on_event("startup")
-async def startup_event():
-    loop = asyncio.get_running_loop()
-    consumer.set_main_loop(loop)
 
-@app.websocket("/ws/{device_id}")
-async def websocket_endpoint(websocket: WebSocket, device_id: str):
-    await manager.connect(websocket, device_id)
-    try:
-        while True:
-            await websocket.receive_text()
-    except Exception:
-        manager.disconnect(websocket, device_id)
 
 # Start Consumer
 run_consumer_thread()

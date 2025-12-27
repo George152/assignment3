@@ -45,7 +45,7 @@ const DeviceHistoryPage = () => {
         fetchData();
 
         // WebSocket Connection
-        const ws = new WebSocket(`ws://localhost:8084/ws/${deviceId}`);
+        const ws = new WebSocket(`ws://localhost:8085/ws/${deviceId}`);
 
         ws.onopen = () => {
             console.log('Connected to WebSocket');

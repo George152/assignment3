@@ -38,6 +38,7 @@ public class JwtTokenProvider {
 
         Claims claims = Jwts.claims().setSubject(userPrincipal.getUsername());
         claims.put("roles", userPrincipal.getRole().name());
+        claims.put("userId", userPrincipal.getId());
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -53,6 +54,7 @@ public class JwtTokenProvider {
 
         Claims claims = Jwts.claims().setSubject(user.getUsername());
         claims.put("roles", user.getRole().name());
+        claims.put("userId", user.getId());
 
         return Jwts.builder()
                 .setClaims(claims)

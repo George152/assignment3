@@ -14,6 +14,7 @@ RABBITMQ_PASS = os.getenv("RABBITMQ_DEFAULT_PASS", "root")
 
 SYNC_EXCHANGE = "sync_exchange"
 DEVICE_DATA_EXCHANGE = "device_data"
+MESSAGE_EXCHANGE = "message_exchange" # New Exchange
 SYNC_QUEUE = "monitoring_sync_queue"
 DATA_QUEUE = "monitoring_data_queue"
 
@@ -62,14 +63,7 @@ def handle_sync_message(ch, method, properties, body):
     finally:
         db.close()
 
-import asyncio
-from websocket_manager import manager
 
-main_loop = None
-
-def set_main_loop(loop):
-    global main_loop
-    main_loop = loop
 
 def process_device_data(db: Session, data: dict):
     device_id = data.get("device_id")
@@ -79,11 +73,21 @@ def process_device_data(db: Session, data: dict):
     if not device_id or consumption is None:
         return
 
-    # Broadcast to WebSocket if loop is available
-    if main_loop:
-        # We want to send the exact data received or a processed version
-        # sending the raw data for now as it contains timestamp and value
-        asyncio.run_coroutine_threadsafe(manager.broadcast(data, device_id), main_loop)
+
+    # Publish to Message Exchange for WebSocket Service
+    try:
+        credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASS)
+        parameters = pika.ConnectionParameters(RABBITMQ_HOST, credentials=credentials)
+        connection = pika.BlockingConnection(parameters)
+        channel = connection.channel()
+        channel.exchange_declare(exchange=MESSAGE_EXCHANGE, exchange_type='topic', durable=True)
+        
+        # Add device_id to data if not present, though it should be
+        routing_key = "measurement.create"
+        channel.basic_publish(exchange=MESSAGE_EXCHANGE, routing_key=routing_key, body=json.dumps(data))
+        connection.close()
+    except Exception as e:
+        print(f"Failed to publish measurement to message exchange: {e}")
 
     # Parse timestamp
     timestamp = datetime.fromisoformat(timestamp_str)
@@ -122,7 +126,23 @@ def process_device_data(db: Session, data: dict):
     device = db.query(Device).filter(Device.id == device_id).first()
     if device and device.max_consumption and hourly_record.energy_value > device.max_consumption:
         print(f"WARNING: Device {device_id} exceeded max consumption!")
-        # TODO: Send alert (WebSocket/Notification)
+        # Send alert via RabbitMQ
+        try:
+             alert_payload = {
+                 "device_id": device_id,
+                 "message": f"Device {device_id} exceeded max consumption limit of {device.max_consumption}",
+                 "timestamp": str(datetime.now())
+             }
+             credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASS)
+             parameters = pika.ConnectionParameters(RABBITMQ_HOST, credentials=credentials)
+             connection = pika.BlockingConnection(parameters)
+             channel = connection.channel()
+             channel.exchange_declare(exchange=MESSAGE_EXCHANGE, exchange_type='topic', durable=True)
+             
+             channel.basic_publish(exchange=MESSAGE_EXCHANGE, routing_key="alert.overconsumption", body=json.dumps(alert_payload))
+             connection.close()
+        except Exception as e:
+            print(f"Failed to publish alert: {e}")
 
 def handle_data_message(ch, method, properties, body):
     db = get_db_session()
@@ -148,6 +168,7 @@ def start_consumer():
             # Declare Exchanges
             channel.exchange_declare(exchange=SYNC_EXCHANGE, exchange_type='fanout')
             channel.exchange_declare(exchange=DEVICE_DATA_EXCHANGE, exchange_type='fanout')
+            channel.exchange_declare(exchange=MESSAGE_EXCHANGE, exchange_type='topic', durable=True)
 
             # Declare Queues
             channel.queue_declare(queue=SYNC_QUEUE, durable=True)
