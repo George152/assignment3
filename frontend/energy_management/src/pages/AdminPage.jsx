@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Container, Row, Col, Form, Button, Card, Tab, Tabs, Table, Badge, Modal } from 'react-bootstrap';
 import userService from '../services/userService';
 import deviceService from '../services/deviceService';
+import ChatComponent from '../components/ChatComponent';
 
 const AdminPage = () => {
     const [activeTab, setActiveTab] = useState('users');
@@ -628,6 +629,9 @@ const AdminPage = () => {
                 </Modal.Footer>
             </Modal>
         </Container>
+
+        {/* Floating Admin Chat Widget */}
+        <ChatComponent />
     );
 };
 
